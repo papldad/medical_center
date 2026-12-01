@@ -11,9 +11,12 @@ from datetime import timezone as dt_timezone
 import calendar
 import statistics
 import requests
+import json
 from .models import (Client, Doctor, Service, Sale, AppointmentSchedule, PlannedVisit, 
-                     Department, DoctorCategory, Diagnosis, ClientCard)
+                     Department, DoctorCategory, Diagnosis, ClientCard, Article, FaqItem, ContactEmployee, Vacancy, Review, PromoCode, Partner, BannerSettings)
 from .forms import ClientForm, DoctorForm, ServiceForm, SaleForm, AppointmentForm
+
+
 
 # Проверки ролей
 def is_superuser(user):
@@ -51,10 +54,6 @@ def logout_view(request):
     logout(request)
     messages.info(request, 'Вы вышли из системы.')
     return redirect('services_list')
-
-# Главная страница (для всех)
-def home_view(request):
-    return render(request, 'home.html')
 
 # Каталог услуг (для всех)
 def services_list(request):
@@ -143,13 +142,13 @@ def dashboard_view(request):
 # Статистика (только суперпользователь)
 @user_passes_test(is_superuser)
 def statistics_view(request):
-    # 1. Клиенты в алфавитном порядке
+    # Клиенты в алфавитном порядке
     clients_alpha = Client.objects.order_by('last_name', 'first_name')
     
-    # 2. Общая сумма продаж
+    # Общая сумма продаж
     total_sales_sum = Sale.objects.aggregate(total=Sum('services__price'))['total'] or 0
     
-    # 3. Статистика по продажам (среднее, медиана)
+    # Статистика по продажам (среднее, медиана)
     sales_prices = [sale.services.aggregate(total=Sum('price'))['total'] or 0 
                     for sale in Sale.objects.all()]
     
@@ -279,7 +278,6 @@ def doctor_create(request):
 # Личный кабинет врача
 @login_required
 def doctor_dashboard(request):
-    # Предполагаем, что у врача есть профиль. если нет - можно фильтровать по фамилии/имени
     doctor = Doctor.objects.filter(last_name=request.user.last_name).first()
     
     if not doctor:
@@ -324,3 +322,90 @@ def external_api_data(request):
         'exchange_rates': exchange_rates,
         'weather': weather,
     })
+
+def about_view(request):
+    return render(request, 'about.html')
+
+def privacy_view(request):
+    return render(request, 'privacy.html')
+
+def news_list_view(request):
+    articles = Article.objects.all()
+    return render(request, 'news_list.html', {'articles': articles})
+
+def news_detail_view(request, pk):
+    article = get_object_or_404(Article, pk=pk)
+    return render(request, 'news_detail.html', {'article': article})
+
+def faq_view(request):
+    items = FaqItem.objects.all()
+    return render(request, 'faq.html', {'items': items})
+
+def contacts_view(request):
+    employees = ContactEmployee.objects.all()
+    return render(request, 'contacts.html', {'employees': employees})
+
+def vacancies_view(request):
+    vacancies = Vacancy.objects.all()
+    return render(request, 'vacancies.html', {'vacancies': vacancies})
+
+def reviews_view(request):
+    reviews = Review.objects.select_related('user').all()
+    return render(request, 'reviews.html', {'reviews': reviews})
+
+@login_required
+def review_create_view(request):
+    if request.method == 'POST':
+        text = request.POST.get('text', '').strip()
+        rating = request.POST.get('rating', '')
+        if len(text) >= 10 and rating in ('1', '2', '3', '4', '5'):
+            Review.objects.create(user=request.user, text=text, rating=int(rating))
+            messages.success(request, 'Спасибо! Отзыв сохранён.')
+        else:
+            messages.error(request, 'Заполните текст (мин. 10 символов) и выберите оценку.')
+    return redirect('reviews')
+
+def html_demo_view(request):
+    return render(request, 'html_demo.html')
+
+def home_view(request):
+    services = Service.objects.select_related('department').order_by('?')[:6]
+    latest_article = Article.objects.order_by('-published_date').first()
+    partners = Partner.objects.all()
+    banner_settings = BannerSettings.objects.first()
+    if not banner_settings:
+        banner_settings = BannerSettings.objects.create()
+    return render(request, 'home.html', {
+        'services': services,
+        'latest_article': latest_article,
+        'partners': partners,
+        'banner_interval': banner_settings.interval,
+    })
+
+@user_passes_test(is_superuser)
+def banner_settings_update(request):
+    if request.method == 'POST':
+        obj = BannerSettings.objects.first()
+        if not obj:
+            obj = BannerSettings()
+        value = request.POST.get('interval')
+        if value and value.isdigit():
+            obj.interval = int(value)
+            obj.save()
+            messages.success(request, 'Интервал сохранён.')
+    return redirect('home')
+
+def promos_view(request):
+    active = PromoCode.objects.filter(is_active=True)
+    archived = PromoCode.objects.filter(is_active=False)
+    services = Service.objects.all()
+    promos_json = json.dumps({p.code: float(p.discount_percent) for p in active})
+    return render(request, 'promos.html', {
+        'active': active,
+        'archived': archived,
+        'services': services,
+        'promos_json': promos_json,
+    })
+
+def js_demo_view(request):
+    return render(request, 'js_demo.html')

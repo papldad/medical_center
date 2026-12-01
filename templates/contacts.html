@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Контакты — МедЦентр{% endblock %}
+
+{% block content %}
+<h1>Контакты</h1>
+
+<!-- инфо о сотрудниках через Flexbox -->
+<section class="staff">
+    {% for e in employees %}
+    <div class="staff-card">
+        {% if e.photo %}
+            <img src="{{ e.photo.url }}" alt="{{ e.first_name }} {{ e.last_name }}">
+        {% else %}
+            <img src="{% static 'img/employee.svg' %}" alt="{{ e.first_name }} {{ e.last_name }}">
+        {% endif %}
+        <h2>{{ e.first_name }} {{ e.last_name }}</h2>
+        <p><strong>{{ e.position }}</strong></p>
+        <p>{{ e.description }}</p>
+        <p>Тел.: <a href="tel:{{ e.phone }}">{{ e.phone }}</a></p>
+        <p>Почта: <a href="mailto:{{ e.email }}">{{ e.email }}</a></p>
+    </div>
+    {% empty %}
+    <p>Информация о сотрудниках скоро появится.</p>
+    {% endfor %}
+</section>
+
+<h2>Как нас найти</h2>
+<iframe title="Карта проезда" src="https://www.openstreetmap.org/export/embed.html?bbox=27.54%2C53.89%2C27.58%2C53.91&layer=mapnik" width="100%" height="300" loading="lazy"></iframe>
+
+<h2>График работы сотрудников</h2>
+<table>
+    <caption>Таблица 1 — График приёма и число записей на неделю</caption>
+    <thead>
+        <tr>
+            <th id="emp" rowspan="2" scope="col">Сотрудник</th>
+            <th id="week" colspan="3" scope="colgroup">Дни недели</th>
+        </tr>
+        <tr>
+            <th id="d1" headers="week" scope="col">Пн</th>
+            <th id="d2" headers="week" scope="col">Ср</th>
+            <th id="d3" headers="week" scope="col">Пт</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <th id="e1" headers="emp" scope="row">Иванов И. И.</th>
+            <td headers="week d1 e1">9:00–15:00</td>
+            <td headers="week d2 e1">9:00–15:00</td>
+            <td headers="week d3 e1"></td>
+        </tr>
+        <tr>
+            <th id="e2" headers="emp" scope="row">Петрова П. П.</th>
+            <td headers="week d1 e2">12</td>
+            <td headers="week d2 e2">8</td>
+            <td headers="week d3 e2">10</td>
+        </tr>
+    </tbody>
+</table>
+<p><small>Пустая ячейка в таблице подсвечена серым фоном (стиль td:empty).</small></p>
+{% endblock %}

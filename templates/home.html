@@ -1,48 +1,73 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Главная - Медицинский центр{% endblock %}
+{% block title %}Главная — МедЦентр{% endblock %}
 
 {% block content %}
-<div class="jumbotron bg-light p-5 rounded">
-    <h1 class="display-4">Добро пожаловать в Медицинский центр!</h1>
-    <p class="lead">Мы предоставляем качественные медицинские услуги с 2026 года.</p>
-    <hr class="my-4">
-    <p>Запишитесь на приём к лучшим специалистам города.</p>
-    <a class="btn btn-primary btn-lg" href="{% url 'services_list' %}" role="button">
-        <i class="fas fa-list"></i> Наши услуги
-    </a>
-    <a class="btn btn-success btn-lg" href="{% url 'register' %}" role="button">
-        <i class="fas fa-user-plus"></i> Записаться
-    </a>
-</div>
+<!-- баннеры с ротацией -->
+<section class="banner" data-interval="{{ banner_interval }}">
+    <img src="{% static 'img/banner1.svg' %}" alt="Реклама 1" data-link="{% url 'services_list' %}">
+    <img src="{% static 'img/banner2.svg' %}" alt="Реклама 2" data-link="{% url 'promos' %}" style="display:none;">
+    <img src="{% static 'img/banner3.svg' %}" alt="Реклама 3" data-link="{% url 'news_list' %}" style="display:none;">
+</section>
 
-<div class="row mt-5">
-    <div class="col-md-4">
-        <div class="card text-center">
-            <div class="card-body">
-                <i class="fas fa-user-md fa-3x text-primary mb-3"></i>
-                <h5 class="card-title">Опытные врачи</h5>
-                <p class="card-text">Более 50 специалистов высшей категории</p>
-            </div>
+<!-- форма интервала для администратора -->
+{% if user.is_superuser %}
+<form method="post" action="{% url 'banner_settings' %}" class="banner-form">
+    {% csrf_token %}
+    <label>Интервал баннеров (сек):
+        <input type="number" name="interval" min="1" max="60" value="{{ banner_interval }}" required>
+    </label>
+    <button class="btn" type="submit">Сохранить</button>
+</form>
+{% endif %}
+
+<section>
+    <h2>Каталог услуг</h2>
+    <div class="catalog">
+        {% for service in services %}
+        <div class="card card3d">
+            <h3>{{ service.name }}</h3>
+            <p>{{ service.department.name }}</p>
+            <p><strong>{{ service.price }} BYN</strong></p>
+            <a class="btn" href="{% url 'services_list' %}">Записаться</a>
         </div>
+        {% empty %}
+        <p>Каталог пока пуст.</p>
+        {% endfor %}
     </div>
-    <div class="col-md-4">
-        <div class="card text-center">
-            <div class="card-body">
-                <i class="fas fa-clock fa-3x text-success mb-3"></i>
-                <h5 class="card-title">Удобное расписание</h5>
-                <p class="card-text">Работаем без выходных с 8:00 до 20:00</p>
-            </div>
-        </div>
+</section>
+
+{% if latest_article %}
+<section class="latest-article">
+    <span class="mark">Свежий выпуск</span>
+    <h2>{{ latest_article.title }}</h2>
+    <p><time datetime="{{ latest_article.published_date|date:'c' }}">{{ latest_article.published_date|date:'d.m.Y' }}</time></p>
+    <p>{{ latest_article.short_content }}</p>
+    <a class="btn" href="{% url 'news_detail' latest_article.pk %}">Читать</a>
+</section>
+{% endif %}
+
+<!-- партнеры: картинки с анимацией при скролле -->
+<section>
+    <h2>Партнеры</h2>
+    <div class="partners">
+        {% for partner in partners %}
+        <a class="partner" href="{{ partner.website }}" target="_blank" rel="noopener noreferrer" title="{{ partner.name }}">
+            {% if partner.logo %}
+                <img src="{{ partner.logo.url }}" alt="{{ partner.name }}" class="scroll-anim">
+            {% else %}
+                <img src="{% static 'img/partner.svg' %}" alt="{{ partner.name }}" class="scroll-anim">
+            {% endif %}
+        </a>
+        {% empty %}
+        <p>Партнеров пока нет.</p>
+        {% endfor %}
     </div>
-    <div class="col-md-4">
-        <div class="card text-center">
-            <div class="card-body">
-                <i class="fas fa-heartbeat fa-3x text-danger mb-3"></i>
-                <h5 class="card-title">Современное оборудование</h5>
-                <p class="card-text">Новейшая диагностическая аппаратура</p>
-            </div>
-        </div>
-    </div>
-</div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/banner.js' %}"></script>
+<script src="{% static 'js/effects.js' %}"></script>
 {% endblock %}

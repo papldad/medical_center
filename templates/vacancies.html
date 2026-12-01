@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}Вакансии — МедЦентр{% endblock %}
+
+{% block content %}
+<h1>Вакансии</h1>
+<!-- плавающие блоки float и clear -->
+<section class="vacancies">
+    {% for v in vacancies %}
+    <div class="vacancy">
+        <h2>{{ v.title }}</h2>
+        {% if v.salary %}<p>Заработная плата: <strong>{{ v.salary }}</strong></p>{% endif %}
+        <p>{{ v.description }}</p>
+    </div>
+    {% empty %}
+    <p>Открытых вакансий пока нет.</p>
+    {% endfor %}
+</section>
+{% endblock %}

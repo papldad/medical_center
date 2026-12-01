@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Словарь терминов и FAQ — МедЦентр{% endblock %}
+
+{% block content %}
+<h1>Словарь терминов и часто задаваемые вопросы</h1>
+{% for item in items %}
+<details>
+    <summary>{{ item.question }}
+        <small>(добавлено: <time datetime="{{ item.added_date|date:'c' }}">{{ item.added_date|date:'d.m.Y' }}</time>)</small>
+    </summary>
+    <p>{{ item.answer }}</p>
+</details>
+{% empty %}
+<p>Вопросов пока нет.</p>
+{% endfor %}
+{% endblock %}

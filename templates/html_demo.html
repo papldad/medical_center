@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Демонстрация HTML-тегов — МедЦентр{% endblock %}
+{% block content %}
+<h1>Демонстрация возможностей HTML5</h1>
+<p>На этой странице собраны специфические теги.</p>
+
+<!-- Адаптивные изображения (srcset) -->
+<section class="mb-4">
+    <h2>Адаптивные изображения</h2>
+    <p>Изображение меняет свой источник в зависимости от ширины экрана. попробуйте сузить окно браузера):</p>
+    <img src="{% static 'img/adaptive800.svg' %}"
+     srcset="{% static 'img/adaptive400.svg' %} 400w,
+             {% static 'img/adaptive800.svg' %} 800w,
+             {% static 'img/adaptive1200.svg' %} 1200w"
+     sizes="(max-width: 600px) 400px, 800px"
+     alt="Адаптивное изображение: версия меняется в зависимости от ширины экрана"
+     class="img-fluid rounded">
+</section>
+
+<!-- Аудио -->
+<section class="mb-4">
+    <h2>Аудио-плеер</h2>
+    <p>Прослушайте приветствие:</p>
+    <audio controls class="w-100">
+        <source src="https://www.w3schools.com/html/horse.mp3" type="audio/mpeg">
+        <source src="https://www.w3schools.com/html/horse.ogg" type="audio/ogg">
+        Ваш браузер не поддерживает аудио элементы.
+    </audio>
+</section>
+
+<!-- Ссылка для скачивания документа -->
+<section class="mb-4">
+    <h2>Скачивание документов (атрибут download)</h2>
+    <ul>
+        <li><a href="{% static 'img/banner1.svg' %}" download="banner1.svg">Скачать баннер (banner1.svg)</a></li>
+        <li><a href="data:text/plain;charset=utf-8,Пример%20текстового%20документа%20для%20МедЦентра" download="example.txt">Скачать текстовый документ</a></li>
+    </ul>
+</section>
+
+<!-- Список определений (dl, dt, dd) -->
+<section class="mb-4">
+    <h2>Медицинские аббревиатуры (dl)</h2>
+    <dl>
+        <dt>АД</dt>
+        <dd>Артериальное давление - давление крови на стенки артерий.</dd>
+        
+        <dt>ЧСС</dt>
+        <dd>Частота сердечных сокращений- количество ударов сердца в минуту.</dd>
+        
+        <dt>УЗИ</dt>
+        <dd>Ультразвуковое исследование - неинвазивное обследование с помощью ультразвуковых волн.</dd>
+    </dl>
+</section>
+
+<!-- Различные элементы управления (input) и валидация -->
+<section class="mb-4">
+    <h2>Расширенная форма записи (разные типы input)</h2>
+    <form action="#" method="post" class="border p-4 rounded bg-light">
+        <fieldset>
+            <legend>Дополнительные параметры приема</legend>
+            
+            <div class="mb-3">
+                <label for="search_doc" class="form-label">Поиск врача:</label>
+                <input type="search" id="search_doc" name="search_doc" class="form-control" placeholder="Введите фамилию">
+            </div>
+
+            <div class="mb-3">
+                <label for="site_url" class="form-label">Ссылка на профиль врача:</label>
+                <input type="url" id="site_url" name="site_url" class="form-control" placeholder="https://example.com">
+            </div>
+
+            <div class="mb-3">
+                <label for="email_contact" class="form-label">Альтернативный Email:</label>
+                <input type="email" id="email_contact" name="email_contact" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="tel_contact" class="form-label">Контактный телефон:</label>
+                <input type="tel" id="tel_contact" name="tel_contact" class="form-control" pattern="\+375\([0-9]{2}\)[0-9]{3}-[0-9]{2}-[0-9]{2}" placeholder="+375(29)123-45-67" required>
+                <small class="form-text text-muted">Формат: +375(XX)XXX-XX-XX</small>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="appt_date" class="form-label">Желаемая дата:</label>
+                    <input type="date" id="appt_date" name="appt_date" class="form-control" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="appt_time" class="form-label">Желаемое время:</label>
+                    <input type="time" id="appt_time" name="appt_time" class="form-control" min="08:00" max="20:00" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="pain_level" class="form-label">Уровень боли (от 1 до 10):</label>
+                <input type="range" id="pain_level" name="pain_level" class="form-range" min="1" max="10" value="5">
+                <span>Значение: <output id="pain_output">5</output></span>
+            </div>
+
+            <div class="mb-3">
+                <label for="fav_color" class="form-label">Предпочтительный цвет кабинета:</label>
+                <input type="color" id="fav_color" name="fav_color" class="form-control form-control-color" value="#563d7c">
+            </div>
+
+            <div class="mb-3">
+                <label for="med_file" class="form-label">Загрузить результаты анализов:</label>
+                <input type="file" id="med_file" name="med_file" class="form-control" accept=".pdf,.jpg,.png">
+            </div>
+
+            <button type="submit" class="btn btn-primary">Отправить заявку</button>
+        </fieldset>
+    </form>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // скрипт для обновления output у range
+    const painLevel = document.getElementById('pain_level');
+    const painOutput = document.getElementById('pain_output');
+    if (painLevel && painOutput) {
+        painLevel.addEventListener('input', function() {
+            painOutput.textContent = this.value;
+        });
+    }
+</script>
+{% endblock %}

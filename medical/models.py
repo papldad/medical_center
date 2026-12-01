@@ -262,3 +262,126 @@ class PlannedVisit(models.Model):
         verbose_name = 'Планируемое посещение'
         verbose_name_plural = 'Планируемые посещения'
         ordering = ['visit_date']
+
+# === НОВЫЕ МОДЕЛИ ДЛЯ ЗАДАНИЯ 1 ===
+
+class Article(models.Model):
+    """Новости / Статьи"""
+    title = models.CharField('Заголовок', max_length=200)
+    short_content = models.TextField('Краткое содержание (одно предложение)')
+    content = models.TextField('Полный текст статьи')
+    image = models.ImageField('Изображение', upload_to='articles/', blank=True, null=True)
+    published_date = models.DateTimeField('Дата публикации', auto_now_add=True)
+
+    def __str__(self):
+        return self.title
+
+    class Meta:
+        verbose_name = 'Новость'
+        verbose_name_plural = 'Новости'
+        ordering = ['-published_date']
+
+
+class FaqItem(models.Model):
+    """Словарь терминов и FAQ"""
+    question = models.CharField('Вопрос / Термин', max_length=255)
+    answer = models.TextField('Развернутый ответ')
+    added_date = models.DateField('Дата добавления', auto_now_add=True)
+
+    def __str__(self):
+        return self.question
+
+    class Meta:
+        verbose_name = 'Вопрос FAQ'
+        verbose_name_plural = 'Вопросы FAQ'
+        ordering = ['-added_date']
+
+
+class ContactEmployee(models.Model):
+    """Сотрудники для страницы Контакты"""
+    first_name = models.CharField('Имя', max_length=50)
+    last_name = models.CharField('Фамилия', max_length=50)
+    position = models.CharField('Должность / Выполняемая работа', max_length=150)
+    description = models.TextField('Описание', blank=True)
+    photo = models.ImageField('Фото сотрудника', upload_to='employees/', blank=True, null=True)
+    phone = models.CharField('Телефон', max_length=20, validators=[validate_phone])
+    email = models.EmailField('Email')
+
+    def __str__(self):
+        return f"{self.first_name} {self.last_name} ({self.position})"
+
+    class Meta:
+        verbose_name = 'Сотрудник (Контакты)'
+        verbose_name_plural = 'Сотрудники (Контакты)'
+
+
+class Vacancy(models.Model):
+    """Вакансии"""
+    title = models.CharField('Название вакансии', max_length=200)
+    description = models.TextField('Описание и требования')
+    salary = models.CharField('Зарплата', max_length=100, blank=True, help_text='Например: от 1500 BYN')
+    is_active = models.BooleanField('Активна', default=True)
+
+    def __str__(self):
+        return self.title
+
+    class Meta:
+        verbose_name = 'Вакансия'
+        verbose_name_plural = 'Вакансии'
+
+
+class Review(models.Model):
+    """Отзывы"""
+    RATING_CHOICES = [(i, str(i)) for i in range(1, 6)]
+    user = models.ForeignKey('auth.User', on_delete=models.CASCADE, related_name='reviews', verbose_name='Пользователь')
+    text = models.TextField('Текст отзыва')
+    rating = models.IntegerField('Оценка', choices=RATING_CHOICES)
+    created_at = models.DateTimeField('Дата создания', auto_now_add=True)
+
+    def __str__(self):
+        return f"Отзыв от {self.user.username} ({self.rating}/5)"
+
+    class Meta:
+        verbose_name = 'Отзыв'
+        verbose_name_plural = 'Отзывы'
+        ordering = ['-created_at']
+
+
+class PromoCode(models.Model):
+    """Промокоды и купоны"""
+    code = models.CharField('Промокод', max_length=50, unique=True)
+    discount_percent = models.DecimalField('Скидка %', max_digits=5, decimal_places=2)
+    description = models.TextField('Описание / Условия', blank=True)
+    is_active = models.BooleanField('Действующий (если нет - в архиве)', default=True)
+    expiration_date = models.DateField('Дата окончания', blank=True, null=True)
+
+    def __str__(self):
+        return f"{self.code} (-{self.discount_percent}%)"
+
+    class Meta:
+        verbose_name = 'Промокод'
+        verbose_name_plural = 'Промокоды'
+
+
+class Partner(models.Model):
+    """Компании-партнеры"""
+    name = models.CharField('Название компании', max_length=100)
+    website = models.URLField('Сайт компании')
+    logo = models.ImageField('Логотип', upload_to='partners/', blank=True, null=True)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = 'Партнер'
+        verbose_name_plural = 'Партнеры'
+
+class BannerSettings(models.Model):
+    interval = models.IntegerField('Интервал смены баннеров (сек)', default=5)
+
+    def __str__(self):
+        return f'Интервал: {self.interval} сек'
+
+    class Meta:
+        verbose_name = 'Настройка баннеров'
+        verbose_name_plural = 'Настройки баннеров'        

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Промокоды и купоны — МедЦентр{% endblock %}
+
+{% block content %}
+<h1>Промокоды и купоны</h1>
+
+<h2>Действующие</h2>
+<ul class="promo-list">
+    {% for p in active %}
+    <li><strong>{{ p.code }}</strong> — скидка {{ p.discount_percent }}%
+        {% if p.expiration_date %}до <time datetime="{{ p.expiration_date|date:'c' }}">{{ p.expiration_date|date:'d.m.Y' }}</time>{% endif %}.
+        {{ p.description }}
+    </li>
+    {% empty %}
+    <li>Действующих промокодов нет.</li>
+    {% endfor %}
+</ul>
+
+<h2>Архив</h2>
+<ul class="promo-list archive">
+    {% for p in archived %}
+    <li><strong>{{ p.code }}</strong> — скидка {{ p.discount_percent }}% (завершён)</li>
+    {% empty %}
+    <li>Архив пуст.</li>
+    {% endfor %}
+</ul>
+
+<!-- расчет стоимости с промокодом -->
+<h2>Расчет стоимости услуги</h2>
+<form id="calc-form" class="review-form">
+    <div class="field">
+        <label for="id-service">Услуга</label>
+        <select name="service" id="id-service" required>
+            <option value="">— выберите —</option>
+            {% for s in services %}
+            <option value="{{ s.price }}">{{ s.name }} — {{ s.price }} BYN</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field">
+        <label for="id-promo">Промокод</label>
+        <input type="text" name="promo" id="id-promo" placeholder="Например MED10">
+    </div>
+    <button class="btn" type="submit">Рассчитать</button>
+</form>
+<p id="calc-result"></p>
+{% endblock %}
+
+{% block extra_js %}
+<script>const promoData = {{ promos_json|safe }};</script>
+<script src="{% static 'js/promos.js' %}"></script>
+{% endblock %}

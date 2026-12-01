@@ -1,0 +1,16 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\medical",
+    "\\medical\\templatetags",
+    "\\static",
+    "\\templates",
+    "\\templates\\clients",
+    "\\templates\\doctor",
+    "\\templates\\doctors",
+    "\\templates\\registration",
+    "\\templates\\services"
+  ],
+  "SelectedNode": "\\config\\settings.py",
+  "PreviewInSolutionExplorer": false
+}

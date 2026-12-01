@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Новости — МедЦентр{% endblock %}
+
+{% block content %}
+<h1>Новости</h1>
+<section class="news-list">
+    {% for a in articles %}
+    <article class="news-item">
+        {% if a.image %}
+            <img src="{{ a.image.url }}" alt="{{ a.title }}">
+        {% else %}
+            <img src="{% static 'img/news.svg' %}" alt="{{ a.title }}">
+        {% endif %}
+        <div>
+            <h2>{{ a.title }}</h2>
+            <p><time datetime="{{ a.published_date|date:'c' }}">{{ a.published_date|date:'d.m.Y' }}</time></p>
+            <p class="short">{{ a.short_content }}</p>
+            <a class="btn" href="{% url 'news_detail' a.pk %}">Читать далее</a>
+        </div>
+    </article>
+    {% empty %}
+    <p>Новостей пока нет.</p>
+    {% endfor %}
+</section>
+{% endblock %}

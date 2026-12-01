@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Демо JS — МедЦентр{% endblock %}
+
+{% block content %}
+<h1>Демонстрация JavaScript</h1>
+
+<h2>Дата рождения: возраст и день недели</h2>
+<form id="birth-form" class="review-form">
+    <div class="field">
+        <label for="birth-date">Дата рождения</label>
+        <input type="date" id="birth-date" required>
+    </div>
+    <button class="btn" type="submit">Проверить</button>
+</form>
+<p id="birth-result"></p>
+
+<h2>Квадратная матрица</h2>
+<form id="matrix-form" class="review-form">
+    <div class="field">
+        <label for="matrix-size">Размер (от 2 до 8)</label>
+        <input type="number" id="matrix-size" min="2" max="8" value="3" required>
+    </div>
+    <button class="btn" type="submit">Сгенерировать</button>
+    <button class="btn" type="button" id="matrix-transpose">Транспонировать</button>
+</form>
+<p><small>Клик по ячейке выделяет её: голубой — кратные двум, оранжевый — остальные.</small></p>
+<div id="matrix-box"></div>
+
+<h2>Классы, наследование, декоратор</h2>
+<button class="btn" id="class-demo">Показать демонстрацию</button>
+<pre id="class-out"></pre>
+
+<h2>Задача варианта 11: кубики</h2>
+<form id="cube-form" class="review-form">
+    <div class="field">
+        <label for="cube-edge">Ребро (см)</label>
+        <input type="number" id="cube-edge" min="1" max="100" required>
+    </div>
+    <div class="field">
+        <label for="cube-color">Цвет</label>
+        <select id="cube-color">
+            <option>красный</option>
+            <option>желтый</option>
+            <option>синий</option>
+            <option>зеленый</option>
+        </select>
+    </div>
+    <button class="btn" type="submit">Добавить кубик</button>
+    <button class="btn" type="button" id="cube-solve">Рассчитать</button>
+</form>
+<ul id="cube-list"></ul>
+<pre id="cube-out"></pre>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/demo.js' %}"></script>
+{% endblock %}

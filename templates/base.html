@@ -1,100 +1,95 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Медицинский центр «МедЦентр»: консультации специалистов, диагностика, запись на приём. Минск.">
+    <meta name="keywords" content="медицинский центр, врач, диагностика, запись на приём, Минск">
+    <meta name="author" content="Лычиц П.В.">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Медицинский центр «МедЦентр»">
+    <meta property="og:description" content="Современная медицина рядом с домом.">
+    <meta property="og:type" content="website">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "MedicalOrganization",
+        "name": "МедЦентр",
+        "telephone": "+375(17)123-45-67",
+        "address": { "@type": "PostalAddress", "addressLocality": "Минск", "streetAddress": "ул. Тестовая, 1" }
+    }
+    </script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏥</text></svg>">
+    <!-- шрифты из службы Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Comfortaa:wght@700&display=swap" rel="stylesheet">
+    <!-- свои стили, без библиотек -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
     <title>{% block title %}Медицинский центр{% endblock %}</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        .navbar-brand {
-            font-weight: bold;
-        }
-
-        .card-stat {
-            border-left: 4px solid #007bff;
-        }
-
-        .footer {
-            background: #f8f9fa;
-            padding: 20px 0;
-            margin-top: 50px;
-        }
-    </style>
     {% block extra_css %}{% endblock %}
 </head>
+<script src="{% static 'js/a11y.js' %}"></script>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-        <div class="container">
-            <a class="navbar-brand" href="{% url 'home' %}">
-                <i class="fas fa-hospital-alt"></i> МедЦентр
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'services_list' %}">Услуги</a>
-                    </li>
-                    {% if user.is_authenticated %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'dashboard' %}">Панель управления</a>
-                    </li>
-                    {% if user.is_superuser %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'statistics' %}">Статистика</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'client_list' %}">Клиенты</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'doctor_list' %}">Врачи</a>
-                    </li>
-                    {% endif %}
-                    {% endif %}
-                </ul>
-                <ul class="navbar-nav">
-                    {% if user.is_authenticated %}
-                    <li class="nav-item">
-                        <span class="nav-link">Привет, {{ user.username }}!</span>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'logout' %}">Выйти</a>
-                    </li>
-                    {% else %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'login' %}">Войти</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'register' %}">Регистрация</a>
-                    </li>
-                    {% endif %}
-                </ul>
-            </div>
-        </div>
-    </nav>
+    <!-- фиксированная горизонтальная навигация -->
+    <header class="top-nav">
+        <a href="{% url 'home' %}">
+            <img src="{% static 'img/logo.svg' %}" alt="Логотип МедЦентр" class="logo-img">
+            <span class="logo-text">МедЦентр</span>
+        </a>
+        <nav class="main-menu" aria-label="Главная навигация">
+            <a href="{% url 'services_list' %}">Услуги</a>
+            <a href="{% url 'news_list' %}">Новости</a>
+            <a href="{% url 'contacts' %}">Контакты</a>
+            <a href="{% url 'reviews' %}">Отзывы</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}">Кабинет</a>
+                {% if user.is_superuser %}
+                    <a href="{% url 'statistics' %}">Статистика</a>
+                {% endif %}
+                <a href="{% url 'logout' %}">Выйти ({{ user.username }})</a>
+            {% else %}
+                <a href="{% url 'login' %}">Войти</a>
+                <a href="{% url 'register' %}">Регистрация</a>
+            {% endif %}
+        </nav>
+    </header>
 
-    <main class="container mt-4">
-        {% if messages %}
-        {% for message in messages %}
-        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-        {% endfor %}
-        {% endif %}
+    <div class="layout">
+        <!-- вертикальная навигация -->
+        <aside class="side-nav">
+            <nav aria-label="Дополнительная навигация">
+                <a href="{% url 'about' %}">О компании</a>
+                <a href="{% url 'faq' %}">Словарь и FAQ</a>
+                <a href="{% url 'vacancies' %}">Вакансии</a>
+                <a href="{% url 'promos' %}">Промокоды</a>
+                <a href="{% url 'privacy' %}">Политика</a>
+                <a href="{% url 'html_demo' %}">Демо HTML</a>
+                <a href="{% url 'js_demo' %}">Демо JS</a>
+                {% if user.is_superuser %}
+                    <a href="{% url 'client_list' %}">Клиенты</a>
+                    <a href="{% url 'doctor_list' %}">Врачи</a>
+                {% endif %}
+            </nav>
+            <div class="a11y">
+    <label><input type="checkbox" id="a11y-toggle"> Настройки доступности</label>
+    <div id="a11y-controls"></div>
+</div>
+        </aside>
 
-        {% block content %}{% endblock %}
-    </main>
+        <main class="content">
+            {% if messages %}
+                {% for m in messages %}
+                    <div class="message {{ m.tags }}">{{ m }}</div>
+                {% endfor %}
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
 
     <footer class="footer">
-        <div class="container text-center">
-            <p class="text-muted mb-0">&copy; 2026 Медицинский центр. Все права защищены.</p>
-        </div>
+        <p>&copy; 2026 Медицинский центр «МедЦентр». Все права защищены.
+           <a href="{% url 'privacy' %}">Политика конфиденциальности</a></p>
     </footer>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}О компании — МедЦентр{% endblock %}
+
+{% block content %}
+<h1>О компании</h1>
+<!-- якоря -->
+<nav>
+    <a href="#history">История</a> |
+    <a href="#requisites">Реквизиты</a> |
+    <a href="#certificate">Сертификат</a>
+</nav>
+
+<figure>
+    <img src="{% static 'img/logo.svg' %}" alt="Логотип МедЦентр" class="about-logo">
+    <figcaption>Логотип компании</figcaption>
+</figure>
+
+<p>Медицинский центр <strong>«МедЦентр»</strong> — <em>многопрофильное</em>
+   учреждение здравоохранения. Работаем <mark>более 10 лет</mark>
+   и оказываем <small>свыше 50 видов</small> услуг.</p>
+
+<h2>Видео о центре</h2>
+<video controls poster="{% static 'img/banner1.svg' %}">
+    <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+    Ваш браузер не поддерживает видео.
+</video>
+
+<h2 id="history">История по годам</h2>
+<ol class="history">
+    <li><strong>2015</strong> — открытие центра, первое отделение терапии.</li>
+    <li><strong>2018</strong> — запуск лаборатории и отделения диагностики.</li>
+    <li><strong>2021</strong> — внедрена электронная запись на приём.</li>
+    <li><strong>2026</strong> — более 10 000 пациентов в год.</li>
+</ol>
+
+<h2 id="requisites">Реквизиты</h2>
+<address class="requisites">
+    ООО «МедЦентр»<br>
+    УНП 193456789<br>
+    220013, г. Минск, ул. Тестовая, 1<br>
+    р/с BY00AKBB00000000000000000000, ЗАО «Банк», БИК AKBBBY2X
+</address>
+
+<h2 id="certificate">Сертификат</h2>
+<div class="certificate">
+    <h3>Сертификат соответствия</h3>
+    <p>№ BY/112 04.01.019</p>
+    <p>Выдан: ООО «МедЦентр»</p>
+    <p>Область применения: медицинские услуги</p>
+    <p>Действителен до: 31.12.2027</p>
+</div>
+{% endblock %}

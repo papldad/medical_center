@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ article.title }} — МедЦентр{% endblock %}
+
+{% block content %}
+<article>
+    <h1>{{ article.title }}</h1>
+    <p>Опубликовано: <time datetime="{{ article.published_date|date:'c' }}">{{ article.published_date|date:'d.m.Y H:i' }}</time></p>
+    {% if article.image %}
+    <figure>
+        <img src="{{ article.image.url }}" alt="{{ article.title }}">
+        <figcaption>Иллюстрация к статье</figcaption>
+    </figure>
+    {% endif %}
+
+    <!-- полный текст в две колонки -->
+    <div class="article-full">
+        {{ article.content|linebreaks }}
+    </div>
+
+    <!-- кавычки зависят от языка цитаты -->
+    <blockquote cite="https://www.who.int/ru" lang="ru">
+        <p>Здоровье — это состояние полного физического, духовного и социального благополучия.</p>
+    </blockquote>
+    <blockquote lang="en">
+        <p>Prevention is better than cure.</p>
+    </blockquote>
+
+    <!-- контекст в начале и конце фрагмента -->
+    <p class="note">перед посещением центра нужна запись</p>
+
+    <p>В центре применяется <abbr title="Ультразвуковая диагностика">УЗД</abbr>.
+       Термин <dfn>профилактика</dfn> означает комплекс мер по предупреждению заболеваний.</p>
+
+    <h2>Пример листинга</h2>
+    <pre><code>POST /api/appointments/
+{"doctor": 1, "date": "2026-12-03"}</code></pre>
+
+    <h2>Четверостишие</h2>
+    <p>
+        Врачу доверься, но не лги:<br>
+        Здоровье — хрупкая награда.<br>
+        Приходи на осмотр смолоду —<br>
+        И лекарств позже будет надо.
+    </p>
+    <p class="break-words">Потенциальный разрыв: сверх<wbr>звуковая<wbr>диагностика<wbr>нового<wbr>поколения</p>
+
+    <h2>Коротко о главном</h2>
+    <ul class="unicode-list">
+        <li>запись на приём — по телефону или на сайте;</li>
+        <li>анализы — без очередей;</li>
+        <li>результаты — на почту.</li>
+    </ul>
+</article>
+{% endblock %}
